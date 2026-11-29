@@ -1,0 +1,59 @@
+{% extends 'applications/base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Dashboard</h2>
+
+<div class="row mb-4">
+    <div class="col-6 col-md mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="card-subtitle text-muted">Total</h6>
+                <h2 class="mb-0">{{ total }}</h2>
+            </div>
+        </div>
+    </div>
+    {% for item in stats %}
+    <div class="col-6 col-md mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="card-subtitle text-muted">{{ item.label }}</h6>
+                <h2 class="mb-0">{{ item.count }}</h2>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if total %}
+<div class="mx-auto" style="max-width: 400px;">
+    <canvas id="statusChart"></canvas>
+</div>
+{% else %}
+<p>No data yet. <a href="{% url 'application_create' %}">Add your first application</a> to see the chart.</p>
+{% endif %}
+
+{{ chart_labels|json_script:"chart-labels" }}
+{{ chart_data|json_script:"chart-data" }}
+{% endblock %}
+
+{% block scripts %}
+{% if total %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+<script>
+    const labels = JSON.parse(document.getElementById('chart-labels').textContent);
+    const data = JSON.parse(document.getElementById('chart-data').textContent);
+
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: data,
+                backgroundColor: ['#0d6efd', '#ffc107', '#198754', '#dc3545']
+            }]
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

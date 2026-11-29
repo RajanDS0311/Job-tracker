@@ -1,0 +1,44 @@
+{% extends 'applications/base.html' %}
+{% block title %}My Applications{% endblock %}
+{% block content %}
+<h2>My Applications</h2>
+<form method="GET" class="mb-3">
+    <select name="status" class="form-select w-auto d-inline" onchange="this.form.submit()">
+        <option value="">All Statuses</option>
+        {% for value, label in status_choices %}
+        <option value="{{ value }}" {% if value == selected_status %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+</form>
+<a href="{% url 'application_create' %}" class="btn btn-primary mb-3">+ Add Application</a>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Company</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Date Applied</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for app in applications %}
+        <tr>
+            <td>{{ app.company }}</td>
+            <td>{{ app.role }}</td>
+            <td><span class="badge text-bg-{{ app.status_color }}">{{ app.status }}</span></td>
+            <td>{{ app.date_applied }}</td>
+            <td>
+                <a href="{% url 'application_update' app.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                <a href="{% url 'application_delete' app.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">No applications yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
